@@ -57,7 +57,9 @@ export class Player extends Fighter {
       }
       if (this.state === 'block' && !input.isDown('KeyF')) this.blockHeld = false;
 
-      if (free) {
+      // 移动分支只在前面的输入处理之后仍处于待机 / 移动状态时执行，
+      // 否则刚启动的攻击、翻滚、格挡会被这里的 state = 'idle' 覆盖掉
+      if (this.state === 'idle' || this.state === 'move') {
         const { dx, dz, len } = this._moveDir(input, camYaw);
         if (len > 0) {
           const running = input.isDown('ShiftLeft') || input.isDown('ShiftRight');

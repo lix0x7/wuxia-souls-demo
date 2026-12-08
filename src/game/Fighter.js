@@ -186,7 +186,8 @@ export class Fighter {
     const dx = attacker.position.x - this.position.x;
     const dz = attacker.position.z - this.position.z;
     const facing = (Math.sin(this.yaw) * dx + Math.cos(this.yaw) * dz) / (Math.hypot(dx, dz) || 1);
-    if (this.state === 'block' && facing > 0.25) {
+    // 格挡覆盖正面 180°：面向攻击者（点积大于 0）时才有效
+    if (this.state === 'block' && facing > 0) {
       // 格挡开始后的 0.2 秒内是弹反窗口
       if (this.blockTime <= 0.2) {
         this.events.push({ type: 'parry', position: this.position.clone() });
