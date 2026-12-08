@@ -9,9 +9,9 @@ import { yawOf } from '../core/math.js';
 // 决策只改"模式"，具体移动在 _act 里每帧执行。
 
 export class Enemy extends Fighter {
-  constructor({ scene, colliders, heightAt, textures, position, yaw }) {
+  constructor({ scene, colliders, heightAt, textures, model, position, yaw }) {
     const rig = new CharacterRig(textures, {
-      clothColor: 0x4a2a24, clothRim: 0xffb090, hat: true, hair: 0x1a1410,
+      model, clothColor: 0x4a2a24, clothRim: 0xffb090,
       bladeColor: 0x9a8f80, bladeRim: 0xffd0a0, bladeRimStrength: 0.5,
     });
     const trail = new SwordTrail(scene, { color: 0xffc8a0, opacity: 0.6 });

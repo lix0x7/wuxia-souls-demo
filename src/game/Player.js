@@ -10,9 +10,9 @@ import { WEAPONS, WEAPON_ORDER } from './weapons.js';
 // 移动方向相对相机：W 沿相机前方，D 沿相机右方。
 
 export class Player extends Fighter {
-  constructor({ scene, colliders, heightAt, textures }) {
+  constructor({ scene, colliders, heightAt, textures, model }) {
     const rig = new CharacterRig(textures, {
-      clothColor: 0x2b3a4a, clothRim: 0x9fd0ff, cape: true, headband: true, headbandColor: 0xb03030,
+      model, clothColor: 0x2b3a4a, clothRim: 0x9fd0ff, cape: true, headband: true, headbandColor: 0xb03030,
     });
     const trail = new SwordTrail(scene, { color: 0xcfe8ff });
     super({

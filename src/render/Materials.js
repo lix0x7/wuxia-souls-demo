@@ -7,9 +7,8 @@ export function createSharedUniforms() {
   return { uTime: { value: 0 } };
 }
 
-// 边缘光：在片元着色器里按"视线与法线的夹角"给物体轮廓加一层亮边
-export function makeRimMaterial(params, { color = 0x88ccff, strength = 0.5, power = 2.5 } = {}) {
-  const material = new THREE.MeshStandardMaterial(params);
+// 给已有标准材质注入边缘光（支持 SkinnedMesh 与普通网格）
+export function applyRimToMaterial(material, { color = 0x88ccff, strength = 0.5, power = 2.5 } = {}) {
   const uniforms = {
     uRimColor: { value: new THREE.Color(color) },
     uRimStrength: { value: strength },
@@ -30,6 +29,11 @@ export function makeRimMaterial(params, { color = 0x88ccff, strength = 0.5, powe
   };
   material.customProgramCacheKey = () => 'rim';
   return material;
+}
+
+// 边缘光：在片元着色器里按"视线与法线的夹角"给物体轮廓加一层亮边
+export function makeRimMaterial(params, rim) {
+  return applyRimToMaterial(new THREE.MeshStandardMaterial(params), rim);
 }
 
 // 风吹摆动：在顶点着色器里按高度给顶点加位移，越高摆得越大

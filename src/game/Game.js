@@ -5,6 +5,7 @@ import { AudioSystem } from '../core/Audio.js';
 import { Pipeline } from '../render/Pipeline.js';
 import { createTextures } from '../render/ProceduralTextures.js';
 import { createSharedUniforms, createMaterials, makeWaterMaterial } from '../render/Materials.js';
+import { loadCharacterModels } from '../render/CharacterModels.js';
 import { ParticleSystem } from '../render/Particles.js';
 import { HUD } from '../ui/HUD.js';
 import { createBambooForest } from '../world/BambooForest.js';
@@ -73,12 +74,13 @@ export class Game {
     this.boss = null;
   }
 
-  init() {
+  async init() {
     this.textures = createTextures();
     this.shared = createSharedUniforms();
     this.materials = createMaterials(this.textures, this.shared);
     this.waterMaterial = makeWaterMaterial(this.textures, this.shared);
     this.sharedMaterials = new Set([...Object.values(this.materials), this.waterMaterial]);
+    this.models = await loadCharacterModels();
 
     this.engine.onUpdate = (dt, rawDt) => this.update(dt, rawDt);
     this.engine.onRender = () => this.render();
@@ -104,6 +106,7 @@ export class Game {
     });
 
     this.loadScene(this.params.scene);
+    if (this.params.pose) this.applyDebugPose();
     this.engine.start();
     if (this.params.autostart) this.start(this.params.scene);
   }
@@ -142,7 +145,7 @@ export class Game {
 
     const playerHp = this.player?.hp;
     const gourds = this.player?.gourds;
-    this.player = new Player({ scene: this.scene, colliders: this.colliders, heightAt: this.heightAt, textures: this.textures });
+    this.player = new Player({ scene: this.scene, colliders: this.colliders, heightAt: this.heightAt, textures: this.textures, model: this.models.player });
     this.player.position.copy(this.world.spawn);
     this.player.yaw = this.world.spawnYaw;
     if (playerHp !== undefined) this.player.hp = playerHp;
@@ -151,7 +154,7 @@ export class Game {
     this.spawnEnemies();
     this.boss = this.world.boss ? new Boss({
       scene: this.scene, colliders: this.colliders, heightAt: this.heightAt, textures: this.textures,
-      position: this.world.boss.position, yaw: this.world.boss.yaw,
+      model: this.models.boss, position: this.world.boss.position, yaw: this.world.boss.yaw,
     }) : null;
     this.cameraController = new CameraController(this.camera, this.colliders, this.heightAt);
     this.cameraController.yaw = this.world.spawnYaw;
@@ -171,7 +174,7 @@ export class Game {
   spawnEnemies() {
     this.enemies = this.world.enemies.map((e) => new Enemy({
       scene: this.scene, colliders: this.colliders, heightAt: this.heightAt, textures: this.textures,
-      position: e.position, yaw: e.yaw,
+      model: this.models.bandit, position: e.position, yaw: e.yaw,
     }));
   }
 
@@ -181,7 +184,7 @@ export class Game {
     this.world.sky?.envTarget?.dispose();
     this.scene.traverse((o) => {
       if (!o.isMesh && !o.isPoints && !o.isLineSegments) return;
-      o.geometry?.dispose();
+      if (!o.geometry?.userData?.sharedGeometry) o.geometry?.dispose();
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of mats) if (m && !this.sharedMaterials.has(m)) m.dispose();
     });

@@ -7,10 +7,11 @@ import { CLIPS } from './animations.js';
 // Boss「血刀 · 断崖」：按与玩家的距离选招，血量过半进入二阶段（咆哮、出招更快、连段）。
 
 export class Boss extends Fighter {
-  constructor({ scene, colliders, heightAt, textures, position, yaw }) {
+  constructor({ scene, colliders, heightAt, textures, model, position, yaw }) {
     const rig = new CharacterRig(textures, {
-      clothColor: 0x3a0f14, clothRim: 0xff5a4a, helmet: true, horns: true, redEyes: true, shoulderPads: true,
-      bladeLength: 1.5, bladeColor: 0x6a2020, bladeRim: 0xff3a2a, bladeRimStrength: 1.2, cape: true, scale: 1.55, skin: 0x9a7a66,
+      model, clothColor: 0x3a0f14, clothRim: 0xff5a4a, rimStrength: 0.45, redEyes: true,
+      bladeLength: 1.5, bladeColor: 0x6a2020, bladeRim: 0xff3a2a, bladeRimStrength: 1.2,
+      cape: true, capeWidth: 0.56, capeY: 0.18, capeZ: -0.22, scale: 1.32,
     });
     const trail = new SwordTrail(scene, { color: 0xff6a4a, opacity: 0.9, samples: 26 });
     super({
