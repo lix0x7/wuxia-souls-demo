@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>武侠之魂 · 演示</title>
+  <link rel="stylesheet" href="/src/ui/style.css" />
+</head>
+<body>
+  <canvas id="game"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-status">
+      <div class="bar hp"><div class="fill"></div></div>
+      <div class="bar stamina"><div class="fill"></div></div>
+      <div class="items"><span class="gourd">药</span><span class="count">3</span></div>
+    </div>
+    <div class="hud-souls"><span class="label">侠义</span><span class="value">0</span></div>
+    <div class="boss-bar hidden">
+      <div class="name"></div>
+      <div class="bar"><div class="fill"></div></div>
+    </div>
+    <div class="reticle hidden"></div>
+    <div class="prompt hidden"></div>
+    <div class="banner hidden"><div class="title"></div><div class="sub"></div></div>
+    <div class="controls">
+      <span>WASD 移动</span><span>鼠标 视角</span><span>左键 轻击</span><span>右键 重击</span>
+      <span>空格 翻滚</span><span>F 格挡 弹反</span><span>Shift 疾跑</span><span>Q 锁定</span>
+      <span>E 交互</span><span>R 金疮药</span><span>H 隐藏说明</span>
+    </div>
+    <div class="vignette"></div>
+  </div>
+
+  <div id="title" class="overlay">
+    <h1>武侠之魂</h1>
+    <p class="subtitle">竹林古道，断崖擂台</p>
+    <button id="start">点击开始</button>
+    <p class="hint">进入后鼠标将被锁定，按 Esc 暂停</p>
+  </div>
+  <div id="death" class="overlay hidden"><h2>力竭而亡</h2></div>
+  <div id="victory" class="overlay hidden"><h2>强敌已破</h2><p>按 Enter 返回标题</p></div>
+  <div id="pause" class="overlay hidden"><h2>暂停</h2><button id="resume">继续</button></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "wuxia-souls-demo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "武侠版黑暗之魂 demo：Three.js 实现的小怪场景与 Boss 场景",
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 5173 --strictPort",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1 --port 4173 --strictPort"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2",
+    "vite": "8.4.1"
+  }
+}
