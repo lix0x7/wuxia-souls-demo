@@ -309,5 +309,6 @@ export class Fighter {
       this.hp = Math.min(this.maxHp, this.hp + 45);
       this.events.push({ type: 'healed', position: this.position.clone() });
     }
+    if (this.stateTime >= this.stateDuration) this._toIdle();
   }
 }

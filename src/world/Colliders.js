@@ -98,7 +98,7 @@ export class CircleBoundary {
 
   resolve(pos, radius) {
     const dx = pos.x - this.center.x;
-    const dz = pos.y - this.center.y;
+    const dz = pos.z - this.center.y;
     const dist = Math.hypot(dx, dz);
     const maxDist = this.radius - radius;
     if (dist <= maxDist) return false;
