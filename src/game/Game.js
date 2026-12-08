@@ -16,6 +16,7 @@ import { CameraController } from './CameraController.js';
 import { HazardManager } from './Hazards.js';
 import { DebugDraw } from './DebugDraw.js';
 import { CLIPS } from './animations.js';
+import { WEAPONS } from './weapons.js';
 import { clamp } from '../core/math.js';
 
 // 游戏总控：持有引擎、输入、渲染管线、场景、角色、相机、HUD、音频，
@@ -27,6 +28,7 @@ import { clamp } from '../core/math.js';
 //   &freeze=1          冻结更新，只渲染
 //   &pose=attack1&t=0.3  把角色摆到某个剪辑的某一时刻
 //   &quality=low       降低像素比、阴影分辨率与植被数量
+//   &weapon=hammer     出生时手持铁锤
 //   &dist=2.5&camyaw=1.57&campitch=0.1   调整相机距离与角度（截图用）
 
 export class Game {
@@ -41,6 +43,7 @@ export class Game {
       who: params.get('who') || 'player',
       t: parseFloat(params.get('t') || '0'),
       quality: params.get('quality') || 'high',
+      weapon: params.get('weapon') === 'hammer' ? 'hammer' : 'blade',
       dist: parseFloat(params.get('dist') || '5.2'),
       camyaw: parseFloat(params.get('camyaw') || '0'),
       campitch: parseFloat(params.get('campitch') || '0.32'),
@@ -144,6 +147,7 @@ export class Game {
     this.player.yaw = this.world.spawnYaw;
     if (playerHp !== undefined) this.player.hp = playerHp;
     if (gourds !== undefined) this.player.gourds = gourds;
+    this.player.setWeapon(this.params.weapon);
     this.spawnEnemies();
     this.boss = this.world.boss ? new Boss({
       scene: this.scene, colliders: this.colliders, heightAt: this.heightAt, textures: this.textures,
@@ -467,6 +471,10 @@ export class Game {
           break;
         case 'exhausted':
           if (f === this.player) this.audio.exhausted();
+          break;
+        case 'swap':
+          this.audio.swap();
+          this.fx.spark.emit({ position: f.position.clone().setY(f.position.y + 1.1), count: 12, color: 0xffffff, color2: WEAPONS[e.weapon].trailColor, speed: 2, spread: 1, life: 0.35, size: 0.06 });
           break;
       }
     }

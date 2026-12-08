@@ -13,6 +13,8 @@
 
 技术栈：JavaScript（ES Module）、Three.js r187、Vite。没有加载任何图片、模型或音频文件，所有资源在运行时生成。
 
+玩家有两把可随时切换的武器：单刀（快、连段流畅）和铁锤（慢、伤害和削韧高），各自有独立的三段轻击、重击和处决动作，详见 10.6 节。
+
 两个场景：
 
 | 场景 | 内容 | 目的 |
@@ -47,6 +49,7 @@ src/world/
 src/game/
   animations.js            所有关键帧姿态数据
   Animation.js            动画播放器（采样、插值、混合）
+  weapons.js               武器定义：连招链、重击、处决、刀光颜色
   Combat.js                攻击表、受击盒 / 攻击盒、相交判定
   Fighter.js               角色基类：状态机、攻击流程、受击、体力与韧性
   Player.js / Enemy.js / Boss.js   三种角色
@@ -343,6 +346,43 @@ Verlet 积分：每个质点记住当前位置和上一帧位置，速度隐含�
 
 玩家在判定帧或后摇中再按左键，会把下一招放进队列，后摇一开始就打出。处决（`critical`）只对踉跄中的敌人生效，伤害 90。
 
+### 10.6 武器系统（刀与锤随时切换）
+
+刀和锤是两套完整的攻击模组，按 Tab 随时切换，包括攻击进行中。实现分四层，每层只管一件事：
+
+**第一层：武器定义表（`weapons.js`）**。每把武器只回答"用哪些招式"，不存任何数值：
+
+```js
+hammer: {
+  name: '铁锤', trailColor: 0xffc070,
+  combo: ['hammer1', 'hammer2', 'hammer3'],   // 轻击三段
+  heavy: 'hammerHeavy',                        // 右键重击
+  critical: 'hammerCritical',                 // 对踉跄敌人的处决
+}
+```
+
+玩家的输入不再写死招式名：左键打 `weapon.combo[0]`，右键打 `weapon.heavy`，面前有踉跄敌人时左键打 `weapon.critical`。连段之间的衔接由攻击表里的 `next` 字段决定（`hammer1 → hammer2 → hammer3`），所以换武器后连招链自动跟着换。
+
+**第二层：攻击数值（`Combat.js` 的 `ATTACKS` 表）**。锤的每一招都是表里的一行，和刀共用同一套字段，只是数值不同：
+
+| 招式 | 前摇 | 判定 | 后摇 | 伤害 | 体力 | 削韧 | 判定球心 |
+|---|---|---|---|---|---|---|---|
+| 刀 attack1 | 0.22 | 0.12 | 0.30 | 18 | 14 | 20 | 刀身中点 |
+| 锤 hammer1 | 0.36 | 0.14 | 0.50 | 30 | 20 | 45 | 锤头 |
+| 刀 attackHeavy | 0.55 | 0.16 | 0.60 | 48 | 32 | 60 | 刀尖 |
+| 锤 hammerHeavy | 0.80 | 0.18 | 0.80 | 70 | 40 | 100 | 锤头 |
+| 锤 hammerCritical | 0.30 | 0.12 | 0.90 | 120 | 0 | 0 | 锤头 |
+
+设计意图是"慢而重"：锤的前摇和后摇更长、体力消耗更高，换来更高的伤害和削韧，更容易把敌人打出踉跄然后处决。刀则出手快、连段流畅。这些差异全部是数据，改表就能调手感，不需要改代码。
+
+**第三层：动作（`animations.js`）**。锤有 5 个独立剪辑：过头砸、横扫、跃起下砸、蓄力重砸、处决。动作比刀更夸张：双手握柄（左右手臂的姿态写成镜像），下砸时身体前倾更大，蓄力重砸在最高点停顿 0.3 秒再落下。每个剪辑的"劈到"关键帧同样放在判定窗口中点。
+
+**第四层：网格与判定标记点（`CharacterRig.js`）**。刀和锤两个网格同时挂在右手骨骼下，各自带三个标记点（`weaponBase / weaponMid / weaponTip`）。`rig.setWeapon(key)` 只做两件事：切换两个网格的 `visible`，把 `rig.markers` 指向新武器的标记点。判定时 `hitboxOf` 通过 `rig.markerWorld('weaponTip')` 取世界坐标，所以锤的判定球心自然落在锤头上，刀的落在刀尖上。切换不重建任何网格，代价接近零。
+
+攻击进行中切换武器是允许的：当前招式在开始时已经把攻击表的一行复制进 `attack.def`，会按原来的数值继续打完；切换只影响之后的招式、显示的网格和刀光颜色（`trail.setColor`）。HUD 左上角显示当前武器名，切换时有金属碰撞音效和一簇火花。
+
+加第三把武器（例如长枪）的步骤：在 `weapons.js` 加一个定义，在 `ATTACKS` 加几行数值，在 `animations.js` 加几个剪辑，在 `CharacterRig` 里照 `_buildHammer` 拼一个网格并登记到 `this.weapons`，最后把名字加进 `WEAPON_ORDER`。
+
 ## 11. AI
 
 ### 11.1 山贼（Enemy.js）
@@ -393,6 +433,7 @@ HUD 是纯 DOM：血条和体力条用 `transform: scaleX()` 缩放，锁定准�
 ## 15. 如何扩展
 
 - **加一种攻击**：在 `ATTACKS` 表加一行，在 `animations.js` 加一个剪辑，`Fighter.startAttack` 传名字即可。
+- **加一把武器**：见 10.6 节末尾的五个步骤。
 - **加一个敌人类型**：复制 `Enemy.js`，改 `CharacterRig` 的外观参数和 AI 模式。
 - **加一个场景**：参考 `BambooForest.js` 写一个返回 `{ scene, colliders, heightAt, spawn, enemies, update }` 的函数，在 `Game.loadScene` 里接入。
 - **换手感**：攻击表的 `windup / active / recovery` 三个数字决定节奏，`lunge` 决定前冲，`Combat.ATTACKS` 里的伤害和削韧决定数值。

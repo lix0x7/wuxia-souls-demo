@@ -78,6 +78,10 @@ export class SwordTrail {
     this.geometry.setDrawRange(0, 0);
   }
 
+  setColor(color) {
+    this.material.uniforms.uColor.value.set(color);
+  }
+
   // 每帧调用：丢弃过期采样点，把剩下的写入顶点缓冲
   update(time, lifetime = 0.16) {
     while (this.samples.length && time - this.samples[0].time > lifetime) this.samples.shift();

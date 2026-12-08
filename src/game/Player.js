@@ -4,6 +4,7 @@ import { CharacterRig } from '../render/CharacterRig.js';
 import { SwordTrail } from '../render/SwordTrail.js';
 import { CLIPS } from './animations.js';
 import { yawOf } from '../core/math.js';
+import { WEAPONS, WEAPON_ORDER } from './weapons.js';
 
 // 玩家：把输入翻译成"想做什么"，再交给基类状态机执行。
 // 移动方向相对相机：W 沿相机前方，D 沿相机右方。
@@ -19,6 +20,7 @@ export class Player extends Fighter {
       stats: { hp: 100, stamina: 100, poise: 40, radius: 0.35, height: 1.7, speed: 3.2, runSpeed: 5.6, hurt: { radius: 0.35, y0: 0.3, y1: 1.4 } },
     });
     this.gourds = 3;
+    this.weapon = WEAPONS.blade;
   }
 
   // 由 WASD 和相机朝向算出地面上的移动方向
@@ -36,10 +38,14 @@ export class Player extends Fighter {
   update(dt, time, ctx) {
     const { input, camYaw, lockTarget } = ctx;
     if (!this.dead) {
+      if (input.wasPressed('Tab')) this.swapWeapon();
       const free = this.state === 'idle' || this.state === 'move';
       if (free) {
-        if (input.mousePressed(0)) this.startAttack('attack1');
-        else if (input.mousePressed(2)) this.startAttack('attackHeavy');
+        if (input.mousePressed(0)) {
+          // 面前有踉跄的敌人时，轻击变成处决
+          const staggered = this._staggeredTarget(ctx);
+          this.startAttack(staggered ? this.weapon.critical : this.weapon.combo[0]);
+        } else if (input.mousePressed(2)) this.startAttack(this.weapon.heavy);
         else if (input.wasPressed('Space')) this._tryRoll(input, camYaw);
         else if (input.wasPressed('KeyR')) this.heal();
         else if (input.isDown('KeyF')) this.setBlock(true);
@@ -75,5 +81,28 @@ export class Player extends Fighter {
     const { dx, dz, len } = this._moveDir(input, camYaw);
     if (len > 0) this.roll(dx, dz);
     else this.roll(Math.sin(this.yaw), Math.cos(this.yaw));
+  }
+
+  // 换武器：只换网格、判定标记点和刀光颜色，当前攻击按它开始时的数据继续打完
+  setWeapon(key) {
+    this.weapon = WEAPONS[key];
+    this.rig.setWeapon(key);
+    this.trail.setColor(this.weapon.trailColor);
+    this.trail.clear();
+  }
+
+  swapWeapon() {
+    const index = WEAPON_ORDER.indexOf(this.weapon.key);
+    this.setWeapon(WEAPON_ORDER[(index + 1) % WEAPON_ORDER.length]);
+    this.events.push({ type: 'swap', weapon: this.weapon.key });
+  }
+
+  // 2.2 米内处于踉跄状态的目标
+  _staggeredTarget(ctx) {
+    for (const t of ctx.targets) {
+      if (t.state !== 'stagger') continue;
+      if (Math.hypot(t.position.x - this.position.x, t.position.z - this.position.z) < 2.2) return t;
+    }
+    return null;
   }
 }

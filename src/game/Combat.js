@@ -10,6 +10,12 @@ export const ATTACKS = {
   attack3: { windup: 0.30, active: 0.14, recovery: 0.45, damage: 30, stamina: 18, poise: 40, lunge: 3.0, anim: 'attack3', hit: { type: 'sphere', radius: 1.0, marker: 'weaponTip' } },
   attackHeavy: { windup: 0.55, active: 0.16, recovery: 0.60, damage: 48, stamina: 32, poise: 60, lunge: 3.5, anim: 'attackHeavy', hit: { type: 'sphere', radius: 1.1, marker: 'weaponTip' } },
   critical: { windup: 0.25, active: 0.10, recovery: 0.85, damage: 90, stamina: 0, poise: 0, lunge: 3.0, anim: 'critical', onlyStaggered: true, hit: { type: 'sphere', radius: 1.0, marker: 'weaponTip' } },
+  // 锤：前摇和后摇更长、体力消耗更高，换来更高的伤害和削韧，判定以锤头（weaponTip）为球心
+  hammer1: { windup: 0.36, active: 0.14, recovery: 0.50, damage: 30, stamina: 20, poise: 45, lunge: 2.0, anim: 'hammer1', next: 'hammer2', hit: { type: 'sphere', radius: 1.1, marker: 'weaponTip' } },
+  hammer2: { windup: 0.30, active: 0.14, recovery: 0.55, damage: 34, stamina: 20, poise: 45, lunge: 2.2, anim: 'hammer2', next: 'hammer3', hit: { type: 'sphere', radius: 1.1, marker: 'weaponTip' } },
+  hammer3: { windup: 0.40, active: 0.16, recovery: 0.65, damage: 44, stamina: 26, poise: 70, lunge: 2.6, anim: 'hammer3', hit: { type: 'sphere', radius: 1.2, marker: 'weaponTip' } },
+  hammerHeavy: { windup: 0.80, active: 0.18, recovery: 0.80, damage: 70, stamina: 40, poise: 100, lunge: 3.0, anim: 'hammerHeavy', hit: { type: 'sphere', radius: 1.3, marker: 'weaponTip' } },
+  hammerCritical: { windup: 0.30, active: 0.12, recovery: 0.90, damage: 120, stamina: 0, poise: 0, lunge: 3.0, anim: 'hammerCritical', onlyStaggered: true, hit: { type: 'sphere', radius: 1.1, marker: 'weaponTip' } },
   enemyAttack: { windup: 0.45, active: 0.12, recovery: 0.60, damage: 22, stamina: 0, poise: 30, lunge: 2.5, anim: 'attack1', hit: { type: 'sphere', radius: 1.15, marker: 'weaponMid' } },
   bossSlash: { windup: 0.60, active: 0.15, recovery: 0.70, damage: 35, stamina: 0, poise: 60, lunge: 4, anim: 'bossSlash', hit: { type: 'sphere', radius: 1.6, marker: 'weaponMid' } },
   bossSlash2: { windup: 0.25, active: 0.15, recovery: 0.70, damage: 35, stamina: 0, poise: 60, lunge: 4, anim: 'bossSlash2', hit: { type: 'sphere', radius: 1.6, marker: 'weaponMid' } },

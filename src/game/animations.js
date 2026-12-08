@@ -167,6 +167,64 @@ const RAW_CLIPS = {
     ],
   },
 
+  // ---------- 锤（双手握柄，动作比刀更重、更慢）----------
+  // 过头砸
+  hammer1: {
+    frames: [
+      { t: 0, pose: IDLE },
+      { t: 0.36, pose: { ...IDLE, armR: [-150, 0, 20], forearmR: [-50, 0, 0], handR: [60, 0, 0], armL: [-140, 0, -20], forearmL: [-50, 0, 0], pitch: -12, hipsY: -0.06, turn: -5 } },
+      { t: 0.43, pose: { ...IDLE, armR: [-65, 0, 10], forearmR: [-5, 0, 0], handR: [95, 0, 0], armL: [-60, 0, -10], forearmL: [-5, 0, 0], pitch: 20, hipsY: -0.16, turn: 0 } },
+      { t: 0.55, pose: { ...IDLE, armR: [-70, 0, 10], forearmR: [-10, 0, 0], handR: [95, 0, 0], armL: [-65, 0, -10], pitch: 16, hipsY: -0.12 } },
+      { t: 1.0, pose: IDLE },
+    ],
+  },
+
+  // 横扫
+  hammer2: {
+    frames: [
+      { t: 0, pose: IDLE },
+      { t: 0.3, pose: { ...IDLE, turn: -50, armR: [-100, 0, -50], forearmR: [-60, 0, 0], handR: [80, 0, 0], armL: [-90, 0, -40], pitch: -6 } },
+      { t: 0.37, pose: { ...IDLE, turn: 20, armR: [-90, 0, 15], forearmR: [-10, 0, 0], handR: [90, 0, 0], armL: [-80, 0, 10], pitch: 10, hipsY: -0.08 } },
+      { t: 0.5, pose: { ...IDLE, turn: 45, armR: [-80, 0, 50], forearmR: [-20, 0, 0], handR: [90, 0, 0], armL: [-70, 0, 40], pitch: 8 } },
+      { t: 0.99, pose: IDLE },
+    ],
+  },
+
+  // 跃起下砸：先蹲再起再落
+  hammer3: {
+    frames: [
+      { t: 0, pose: IDLE },
+      { t: 0.25, pose: { ...IDLE, hipsY: -0.25, pitch: -8, armR: [-120, 0, 20], forearmR: [-60, 0, 0], handR: [60, 0, 0], armL: [-110, 0, -20], thighL: [-20, 0, -4], shinL: [40, 0, 0], thighR: [-20, 0, 4], shinR: [40, 0, 0] } },
+      { t: 0.4, pose: { ...IDLE, hipsY: 0.05, pitch: -14, armR: [-165, 0, 20], forearmR: [-40, 0, 0], handR: [55, 0, 0], armL: [-155, 0, -20], shinL: [10, 0, 0], shinR: [10, 0, 0] } },
+      { t: 0.48, pose: { ...IDLE, hipsY: -0.2, pitch: 26, armR: [-72, 0, 10], forearmR: [0, 0, 0], handR: [100, 0, 0], armL: [-68, 0, -10], shinL: [40, 0, 0], shinR: [40, 0, 0] } },
+      { t: 0.65, pose: { ...IDLE, hipsY: -0.18, pitch: 20, armR: [-70, 0, 10], forearmR: [-5, 0, 0], handR: [100, 0, 0], armL: [-65, 0, -10], shinL: [35, 0, 0], shinR: [35, 0, 0] } },
+      { t: 1.21, pose: IDLE },
+    ],
+  },
+
+  // 蓄力重砸：举到最高点停一下再落下
+  hammerHeavy: {
+    frames: [
+      { t: 0, pose: IDLE },
+      { t: 0.5, pose: { ...IDLE, armR: [-170, 0, 20], forearmR: [-60, 0, 0], handR: [55, 0, 0], armL: [-160, 0, -20], forearmL: [-50, 0, 0], pitch: -14, hipsY: -0.08, turn: -10 } },
+      { t: 0.8, pose: { ...IDLE, armR: [-172, 0, 20], forearmR: [-60, 0, 0], handR: [55, 0, 0], armL: [-162, 0, -20], forearmL: [-50, 0, 0], pitch: -16, hipsY: -0.1, turn: -10 } },
+      { t: 0.89, pose: { ...IDLE, armR: [-70, 0, 10], forearmR: [0, 0, 0], handR: [100, 0, 0], armL: [-66, 0, -10], pitch: 26, hipsY: -0.2, turn: 5 } },
+      { t: 1.1, pose: { ...IDLE, armR: [-72, 0, 10], forearmR: [0, 0, 0], handR: [100, 0, 0], armL: [-68, 0, -10], pitch: 20, hipsY: -0.16 } },
+      { t: 1.78, pose: IDLE },
+    ],
+  },
+
+  // 处决：对踉跄的敌人当头砸下
+  hammerCritical: {
+    frames: [
+      { t: 0, pose: IDLE },
+      { t: 0.3, pose: { ...IDLE, armR: [-165, 0, 20], forearmR: [-50, 0, 0], handR: [60, 0, 0], armL: [-155, 0, -20], forearmL: [-50, 0, 0], pitch: -12, hipsY: -0.06 } },
+      { t: 0.36, pose: { ...IDLE, armR: [-70, 0, 10], forearmR: [0, 0, 0], handR: [100, 0, 0], armL: [-66, 0, -10], pitch: 24, hipsY: -0.18 } },
+      { t: 0.6, pose: { ...IDLE, armR: [-72, 0, 10], forearmR: [0, 0, 0], handR: [100, 0, 0], armL: [-68, 0, -10], pitch: 20, hipsY: -0.15 } },
+      { t: 1.32, pose: IDLE },
+    ],
+  },
+
   // ---------- Boss ----------
   bossSlash: {
     frames: [

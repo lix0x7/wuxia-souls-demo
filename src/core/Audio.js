@@ -179,6 +179,11 @@ export class AudioSystem {
     this._tone({ type: 'square', freq: 220, duration: 0.08, gain: 0.1 });
   }
 
+  swap() {
+    this._tone({ type: 'square', freq: 900, freqEnd: 600, duration: 0.06, gain: 0.15 });
+    this._noiseBurst({ duration: 0.08, filterType: 'highpass', freq: 3500, gain: 0.3 });
+  }
+
   guardBreak() {
     this._tone({ type: 'square', freq: 300, freqEnd: 120, duration: 0.3, gain: 0.3 });
     this._noiseBurst({ duration: 0.2, filterType: 'highpass', freq: 2000, gain: 0.5 });

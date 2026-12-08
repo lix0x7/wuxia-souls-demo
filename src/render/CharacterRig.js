@@ -58,6 +58,8 @@ export class CharacterRig {
     const leatherMat = this._own(new THREE.MeshStandardMaterial({ color: 0x3a2a20, roughness: 0.85 }));
     const trimMat = this._own(new THREE.MeshStandardMaterial({ color: 0x8a7a5a, roughness: 0.4, metalness: 0.6 }));
     const darkMetalMat = this._own(new THREE.MeshStandardMaterial({ color: 0x2a2c32, roughness: 0.5, metalness: 0.8 }));
+    // 锤头用亮一些的钢色，夜色里也能看清轮廓
+    const hammerHeadMat = this._own(new THREE.MeshStandardMaterial({ color: 0x8a8e98, roughness: 0.4, metalness: 0.85 }));
     const bladeMat = this._own(makeRimMaterial(
       { color: L.bladeColor, roughness: 0.25, metalness: 1 },
       { color: L.bladeRim, strength: L.bladeRimStrength, power: 3 },
@@ -182,20 +184,12 @@ export class CharacterRig {
       }
     }
 
-    // 武器：刀刃沿手部 +Z 方向，手部旋转 x=+90 时刀沿手臂延伸
-    const weapon = new THREE.Object3D();
-    weapon.position.set(0, -0.05, 0);
-    handR.add(weapon);
-    const handle = this._cylinder(weapon, 0.018, 0.018, 0.22, leatherMat, 0, 0, 0);
-    handle.rotation.x = Math.PI / 2;
-    this._box(weapon, 0.14, 0.035, 0.03, trimMat, 0, 0, 0.11);
-    const bladeLen = L.bladeLength;
-    this._box(weapon, 0.055, 0.012, bladeLen, bladeMat, 0, 0, 0.12 + bladeLen / 2);
-    this.markers = {
-      weaponBase: this._anchor(weapon, 0, 0, 0.12),
-      weaponMid: this._anchor(weapon, 0, 0, 0.12 + bladeLen * 0.5),
-      weaponTip: this._anchor(weapon, 0, 0, 0.12 + bladeLen),
+    // 刀和锤同时挂在右手，setWeapon 只切换显示，切换时不重建网格
+    this.weapons = {
+      blade: this._buildBlade(handR, leatherMat, trimMat, bladeMat, L.bladeLength),
+      hammer: this._buildHammer(handR, leatherMat, trimMat, hammerHeadMat),
     };
+    this.setWeapon('blade');
 
     if (L.cape) {
       const cape = new Cloth({ cols: 5, rows: 7, width: 0.5, height: 0.9, material: clothMat, wind: 0.6, damping: 0.96 });
@@ -249,6 +243,53 @@ export class CharacterRig {
     o.position.set(x, y, z);
     parent.add(o);
     return o;
+  }
+
+  // 刀：刀刃沿手部 +Z 方向，手部旋转 x=+90 时刀沿手臂延伸
+  _buildBlade(hand, leatherMat, trimMat, bladeMat, bladeLen) {
+    const weapon = new THREE.Object3D();
+    weapon.position.set(0, -0.05, 0);
+    hand.add(weapon);
+    const handle = this._cylinder(weapon, 0.018, 0.018, 0.22, leatherMat, 0, 0, 0);
+    handle.rotation.x = Math.PI / 2;
+    this._box(weapon, 0.14, 0.035, 0.03, trimMat, 0, 0, 0.11);
+    this._box(weapon, 0.055, 0.012, bladeLen, bladeMat, 0, 0, 0.12 + bladeLen / 2);
+    return {
+      group: weapon,
+      markers: {
+        weaponBase: this._anchor(weapon, 0, 0, 0.12),
+        weaponMid: this._anchor(weapon, 0, 0, 0.12 + bladeLen * 0.5),
+        weaponTip: this._anchor(weapon, 0, 0, 0.12 + bladeLen),
+      },
+    };
+  }
+
+  // 锤：长柄 + 横置锤头，锤头中心在 z=0.9，判定以锤头为球心
+  _buildHammer(hand, leatherMat, trimMat, headMat) {
+    const weapon = new THREE.Object3D();
+    weapon.position.set(0, -0.05, 0);
+    hand.add(weapon);
+    const handle = this._cylinder(weapon, 0.025, 0.03, 0.95, leatherMat, 0, 0, 0.4);
+    handle.rotation.x = Math.PI / 2;
+    const collar = this._cylinder(weapon, 0.04, 0.04, 0.06, trimMat, 0, 0, 0.78);
+    collar.rotation.x = Math.PI / 2;
+    this._box(weapon, 0.32, 0.24, 0.28, headMat, 0, 0, 0.9);
+    this._box(weapon, 0.36, 0.07, 0.32, trimMat, 0, 0, 0.9);
+    return {
+      group: weapon,
+      markers: {
+        weaponBase: this._anchor(weapon, 0, 0, 0.1),
+        weaponMid: this._anchor(weapon, 0, 0, 0.5),
+        weaponTip: this._anchor(weapon, 0, 0, 0.9),
+      },
+    };
+  }
+
+  // 切换当前武器：隐藏其它武器网格，并把判定用的标记点指向新武器
+  setWeapon(key) {
+    for (const [name, w] of Object.entries(this.weapons)) w.group.visible = name === key;
+    this.weapon = key;
+    this.markers = this.weapons[key].markers;
   }
 
   addTo(scene) {

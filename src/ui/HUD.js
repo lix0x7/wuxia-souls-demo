@@ -11,6 +11,7 @@ export class HUD {
     this.hpFill = root.querySelector('.bar.hp .fill');
     this.staminaFill = root.querySelector('.bar.stamina .fill');
     this.gourdCount = root.querySelector('.items .count');
+    this.weaponLabel = root.querySelector('.items .weapon');
     this.soulsValue = root.querySelector('.hud-souls .value');
     this.bossBar = root.querySelector('.boss-bar');
     this.bossName = this.bossBar.querySelector('.name');
@@ -60,6 +61,7 @@ export class HUD {
     this.hpFill.style.transform = `scaleX(${player.hp / player.maxHp})`;
     this.staminaFill.style.transform = `scaleX(${player.stamina / player.maxStamina})`;
     this.gourdCount.textContent = player.gourds;
+    this.weaponLabel.textContent = player.weapon.name;
     this.soulsValue.textContent = this.souls;
 
     if (boss && !boss.dead) {
